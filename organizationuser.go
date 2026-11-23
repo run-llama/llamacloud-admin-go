@@ -230,6 +230,10 @@ type OrganizationUserAddParamsBody struct {
 	RoleID param.Opt[string] `json:"role_id,omitzero" format:"uuid"`
 	// The user's ID.
 	UserID param.Opt[string] `json:"user_id,omitzero"`
+	// The role to give the user, by name. Set this or `role_id`, not both.
+	//
+	// Any of "admin", "viewer_v2".
+	Role string `json:"role,omitzero"`
 	paramObj
 }
 
@@ -239,6 +243,12 @@ func (r OrganizationUserAddParamsBody) MarshalJSON() (data []byte, err error) {
 }
 func (r *OrganizationUserAddParamsBody) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[OrganizationUserAddParamsBody](
+		"role", "admin", "viewer_v2",
+	)
 }
 
 type OrganizationUserAddToProjectParams struct {
