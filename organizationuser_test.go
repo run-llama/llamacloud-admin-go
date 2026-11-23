@@ -63,6 +63,7 @@ func TestOrganizationUserAdd(t *testing.T) {
 			Body: []llamacloudadmin.OrganizationUserAddParamsBody{{
 				ProjectIDs: []string{"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"},
 				Email:      llamacloudadmin.String("dev@stainless.com"),
+				Role:       "viewer_v2",
 				RoleID:     llamacloudadmin.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
 				UserID:     llamacloudadmin.String("user_id"),
 			}},
