@@ -94,9 +94,8 @@ type QuotaConfiguration struct {
 	ConfigurationMetadata map[string]any `json:"configuration_metadata" api:"required"`
 	// The quota configuration type
 	//
-	// Any of "allow_pay_as_you_go", "limit_agent_coder_daily_usage_usd",
-	// "limit_agent_deployments", "limit_batch_files", "limit_classify_input_tokens",
-	// "limit_daily_usage_credits", "limit_directories",
+	// Any of "allow_pay_as_you_go", "limit_agent_deployments", "limit_batch_files",
+	// "limit_classify_input_tokens", "limit_daily_usage_credits", "limit_directories",
 	// "limit_directory_files_per_directory",
 	// "limit_directory_ingest_download_size_bytes", "limit_directory_ingest_files",
 	// "limit_directory_sync_plan_actions", "limit_embedding_character",
@@ -187,7 +186,6 @@ type QuotaConfigurationConfigurationType string
 
 const (
 	QuotaConfigurationConfigurationTypeAllowPayAsYouGo                                  QuotaConfigurationConfigurationType = "allow_pay_as_you_go"
-	QuotaConfigurationConfigurationTypeLimitAgentCoderDailyUsageUsd                     QuotaConfigurationConfigurationType = "limit_agent_coder_daily_usage_usd"
 	QuotaConfigurationConfigurationTypeLimitAgentDeployments                            QuotaConfigurationConfigurationType = "limit_agent_deployments"
 	QuotaConfigurationConfigurationTypeLimitBatchFiles                                  QuotaConfigurationConfigurationType = "limit_batch_files"
 	QuotaConfigurationConfigurationTypeLimitClassifyInputTokens                         QuotaConfigurationConfigurationType = "limit_classify_input_tokens"
@@ -350,9 +348,8 @@ type QuotaManagementListParams struct {
 	Expand             param.Opt[bool]                     `query:"expand,omitzero" json:"-"`
 	Page               param.Opt[int64]                    `query:"page,omitzero" json:"-"`
 	PageSize           param.Opt[int64]                    `query:"page_size,omitzero" json:"-"`
-	// Any of "allow_pay_as_you_go", "limit_agent_coder_daily_usage_usd",
-	// "limit_agent_deployments", "limit_batch_files", "limit_classify_input_tokens",
-	// "limit_daily_usage_credits", "limit_directories",
+	// Any of "allow_pay_as_you_go", "limit_agent_deployments", "limit_batch_files",
+	// "limit_classify_input_tokens", "limit_daily_usage_credits", "limit_directories",
 	// "limit_directory_files_per_directory",
 	// "limit_directory_ingest_download_size_bytes", "limit_directory_ingest_files",
 	// "limit_directory_sync_plan_actions", "limit_embedding_character",
@@ -414,7 +411,6 @@ type QuotaManagementListParamsConfigurationType string
 
 const (
 	QuotaManagementListParamsConfigurationTypeAllowPayAsYouGo                                  QuotaManagementListParamsConfigurationType = "allow_pay_as_you_go"
-	QuotaManagementListParamsConfigurationTypeLimitAgentCoderDailyUsageUsd                     QuotaManagementListParamsConfigurationType = "limit_agent_coder_daily_usage_usd"
 	QuotaManagementListParamsConfigurationTypeLimitAgentDeployments                            QuotaManagementListParamsConfigurationType = "limit_agent_deployments"
 	QuotaManagementListParamsConfigurationTypeLimitBatchFiles                                  QuotaManagementListParamsConfigurationType = "limit_batch_files"
 	QuotaManagementListParamsConfigurationTypeLimitClassifyInputTokens                         QuotaManagementListParamsConfigurationType = "limit_classify_input_tokens"
