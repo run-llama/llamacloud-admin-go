@@ -48,6 +48,10 @@ Methods:
 Response Types:
 
 - <a href="https://pkg.go.dev/github.com/run-llama/llamacloud-admin-go">llamacloudadmin</a>.<a href="https://pkg.go.dev/github.com/run-llama/llamacloud-admin-go#Grant">Grant</a>
+- <a href="https://pkg.go.dev/github.com/run-llama/llamacloud-admin-go">llamacloudadmin</a>.<a href="https://pkg.go.dev/github.com/run-llama/llamacloud-admin-go#InvitePrincipal">InvitePrincipal</a>
+- <a href="https://pkg.go.dev/github.com/run-llama/llamacloud-admin-go">llamacloudadmin</a>.<a href="https://pkg.go.dev/github.com/run-llama/llamacloud-admin-go#OrganizationScope">OrganizationScope</a>
+- <a href="https://pkg.go.dev/github.com/run-llama/llamacloud-admin-go">llamacloudadmin</a>.<a href="https://pkg.go.dev/github.com/run-llama/llamacloud-admin-go#ProjectScope">ProjectScope</a>
+- <a href="https://pkg.go.dev/github.com/run-llama/llamacloud-admin-go">llamacloudadmin</a>.<a href="https://pkg.go.dev/github.com/run-llama/llamacloud-admin-go#UserPrincipal">UserPrincipal</a>
 
 Methods:
 

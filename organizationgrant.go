@@ -160,7 +160,7 @@ func (r *Grant) UnmarshalJSON(data []byte) error {
 }
 
 // GrantPrincipalUnion contains all possible properties and values from
-// [GrantPrincipalInvite], [GrantPrincipalUser].
+// [InvitePrincipal], [UserPrincipal].
 //
 // Use the [GrantPrincipalUnion.AsAny] method to switch on the variant.
 //
@@ -169,7 +169,7 @@ type GrantPrincipalUnion struct {
 	Email string `json:"email"`
 	// Any of "invite", "user".
 	Type string `json:"type"`
-	// This field is from variant [GrantPrincipalUser].
+	// This field is from variant [UserPrincipal].
 	UserID string `json:"user_id"`
 	JSON   struct {
 		Email  respjson.Field
@@ -185,14 +185,14 @@ type anyGrantPrincipal interface {
 	implGrantPrincipalUnion()
 }
 
-func (GrantPrincipalInvite) implGrantPrincipalUnion() {}
-func (GrantPrincipalUser) implGrantPrincipalUnion()   {}
+func (InvitePrincipal) implGrantPrincipalUnion() {}
+func (UserPrincipal) implGrantPrincipalUnion()   {}
 
 // Use the following switch statement to find the correct variant
 //
 //	switch variant := GrantPrincipalUnion.AsAny().(type) {
-//	case llamacloudadmin.GrantPrincipalInvite:
-//	case llamacloudadmin.GrantPrincipalUser:
+//	case llamacloudadmin.InvitePrincipal:
+//	case llamacloudadmin.UserPrincipal:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -206,12 +206,12 @@ func (u GrantPrincipalUnion) AsAny() anyGrantPrincipal {
 	return nil
 }
 
-func (u GrantPrincipalUnion) AsInvite() (v GrantPrincipalInvite) {
+func (u GrantPrincipalUnion) AsInvite() (v InvitePrincipal) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
 
-func (u GrantPrincipalUnion) AsUser() (v GrantPrincipalUser) {
+func (u GrantPrincipalUnion) AsUser() (v UserPrincipal) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -220,55 +220,6 @@ func (u GrantPrincipalUnion) AsUser() (v GrantPrincipalUser) {
 func (u GrantPrincipalUnion) RawJSON() string { return u.JSON.raw }
 
 func (r *GrantPrincipalUnion) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// A pending invitation that holds a grant until someone accepts it.
-type GrantPrincipalInvite struct {
-	// The email address the invitation was sent to.
-	Email string `json:"email" api:"required"`
-	// Always `invite`.
-	//
-	// Any of "invite".
-	Type string `json:"type"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		Email       respjson.Field
-		Type        respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r GrantPrincipalInvite) RawJSON() string { return r.JSON.raw }
-func (r *GrantPrincipalInvite) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// A user who holds a grant.
-type GrantPrincipalUser struct {
-	// The user's ID.
-	UserID string `json:"user_id" api:"required"`
-	// The user's email address, when known.
-	Email string `json:"email" api:"nullable"`
-	// Always `user`.
-	//
-	// Any of "user".
-	Type string `json:"type"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		UserID      respjson.Field
-		Email       respjson.Field
-		Type        respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r GrantPrincipalUser) RawJSON() string { return r.JSON.raw }
-func (r *GrantPrincipalUser) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -283,17 +234,17 @@ const (
 )
 
 // GrantScopeUnion contains all possible properties and values from
-// [GrantScopeOrganization], [GrantScopeProject].
+// [OrganizationScope], [ProjectScope].
 //
 // Use the [GrantScopeUnion.AsAny] method to switch on the variant.
 //
 // Use the methods beginning with 'As' to cast the union to one of its variants.
 type GrantScopeUnion struct {
-	// This field is from variant [GrantScopeOrganization].
+	// This field is from variant [OrganizationScope].
 	OrganizationID string `json:"organization_id"`
 	// Any of "organization", "project".
 	Type string `json:"type"`
-	// This field is from variant [GrantScopeProject].
+	// This field is from variant [ProjectScope].
 	ProjectID string `json:"project_id"`
 	JSON      struct {
 		OrganizationID respjson.Field
@@ -309,14 +260,14 @@ type anyGrantScope interface {
 	implGrantScopeUnion()
 }
 
-func (GrantScopeOrganization) implGrantScopeUnion() {}
-func (GrantScopeProject) implGrantScopeUnion()      {}
+func (OrganizationScope) implGrantScopeUnion() {}
+func (ProjectScope) implGrantScopeUnion()      {}
 
 // Use the following switch statement to find the correct variant
 //
 //	switch variant := GrantScopeUnion.AsAny().(type) {
-//	case llamacloudadmin.GrantScopeOrganization:
-//	case llamacloudadmin.GrantScopeProject:
+//	case llamacloudadmin.OrganizationScope:
+//	case llamacloudadmin.ProjectScope:
 //	default:
 //	  fmt.Errorf("no variant present")
 //	}
@@ -330,12 +281,12 @@ func (u GrantScopeUnion) AsAny() anyGrantScope {
 	return nil
 }
 
-func (u GrantScopeUnion) AsOrganization() (v GrantScopeOrganization) {
+func (u GrantScopeUnion) AsOrganization() (v OrganizationScope) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
 
-func (u GrantScopeUnion) AsProject() (v GrantScopeProject) {
+func (u GrantScopeUnion) AsProject() (v ProjectScope) {
 	apijson.UnmarshalRoot(json.RawMessage(u.JSON.raw), &v)
 	return
 }
@@ -347,14 +298,44 @@ func (r *GrantScopeUnion) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// A pending invitation that holds a grant until someone accepts it.
+type InvitePrincipal struct {
+	// The email address the invitation was sent to.
+	Email string `json:"email" api:"required"`
+	// Always `invite`.
+	//
+	// Any of "invite".
+	Type InvitePrincipalType `json:"type"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Email       respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r InvitePrincipal) RawJSON() string { return r.JSON.raw }
+func (r *InvitePrincipal) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Always `invite`.
+type InvitePrincipalType string
+
+const (
+	InvitePrincipalTypeInvite InvitePrincipalType = "invite"
+)
+
 // A grant held on an organization, which covers its projects as its role allows.
-type GrantScopeOrganization struct {
+type OrganizationScope struct {
 	// The organization's ID.
 	OrganizationID string `json:"organization_id" api:"required"`
 	// Always `organization`.
 	//
 	// Any of "organization".
-	Type string `json:"type"`
+	Type OrganizationScopeType `json:"type"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		OrganizationID respjson.Field
@@ -365,19 +346,26 @@ type GrantScopeOrganization struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r GrantScopeOrganization) RawJSON() string { return r.JSON.raw }
-func (r *GrantScopeOrganization) UnmarshalJSON(data []byte) error {
+func (r OrganizationScope) RawJSON() string { return r.JSON.raw }
+func (r *OrganizationScope) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// Always `organization`.
+type OrganizationScopeType string
+
+const (
+	OrganizationScopeTypeOrganization OrganizationScopeType = "organization"
+)
+
 // A grant held on one project.
-type GrantScopeProject struct {
+type ProjectScope struct {
 	// The project's ID.
 	ProjectID string `json:"project_id" api:"required"`
 	// Always `project`.
 	//
 	// Any of "project".
-	Type string `json:"type"`
+	Type ProjectScopeType `json:"type"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ProjectID   respjson.Field
@@ -388,10 +376,50 @@ type GrantScopeProject struct {
 }
 
 // Returns the unmodified JSON received from the API
-func (r GrantScopeProject) RawJSON() string { return r.JSON.raw }
-func (r *GrantScopeProject) UnmarshalJSON(data []byte) error {
+func (r ProjectScope) RawJSON() string { return r.JSON.raw }
+func (r *ProjectScope) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// Always `project`.
+type ProjectScopeType string
+
+const (
+	ProjectScopeTypeProject ProjectScopeType = "project"
+)
+
+// A user who holds a grant.
+type UserPrincipal struct {
+	// The user's ID.
+	UserID string `json:"user_id" api:"required"`
+	// The user's email address, when known.
+	Email string `json:"email" api:"nullable"`
+	// Always `user`.
+	//
+	// Any of "user".
+	Type UserPrincipalType `json:"type"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		UserID      respjson.Field
+		Email       respjson.Field
+		Type        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r UserPrincipal) RawJSON() string { return r.JSON.raw }
+func (r *UserPrincipal) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// Always `user`.
+type UserPrincipalType string
+
+const (
+	UserPrincipalTypeUser UserPrincipalType = "user"
+)
 
 type OrganizationGrantNewParams struct {
 	// The role to grant.
