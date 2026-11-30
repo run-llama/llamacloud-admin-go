@@ -25,9 +25,13 @@ func TestUsage(t *testing.T) {
 		option.WithBaseURL(baseURL),
 		option.WithAPIKey("My API Key"),
 	)
-	organizationMembers, err := client.Organizations.Users.ListMembers(context.TODO(), "my-organization-id")
+	page, err := client.Organizations.Grants.List(
+		context.TODO(),
+		"my-organization-id",
+		llamacloudadmin.OrganizationGrantListParams{},
+	)
 	if err != nil {
 		t.Fatalf("err should be nil: %s", err.Error())
 	}
-	t.Logf("%+v\n", organizationMembers)
+	t.Logf("%+v\n", page)
 }
