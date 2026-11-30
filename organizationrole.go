@@ -37,7 +37,8 @@ func NewOrganizationRoleService(opts ...option.RequestOption) (r OrganizationRol
 // Deprecated: use `GET /api/v2/roles`, which names each role per scope with its
 // permissions. Grants take role names, so no role id is needed.
 //
-// Deprecated: deprecated
+// Deprecated: Use the top-level `client.roles.list()`; grants take role names, so
+// no role id is needed
 func (r *OrganizationRoleService) List(ctx context.Context, organizationID string, opts ...option.RequestOption) (res *[]Role, err error) {
 	opts = slices.Concat(r.options, opts)
 	if organizationID == "" {

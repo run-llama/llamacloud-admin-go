@@ -48,11 +48,15 @@ func main() {
 	client := llamacloudadmin.NewClient(
 		option.WithAPIKey("My API Key"), // defaults to os.LookupEnv("LLAMA_CLOUD_API_KEY")
 	)
-	organizationMembers, err := client.Organizations.Users.ListMembers(context.TODO(), "my-organization-id")
+	page, err := client.Organizations.Grants.List(
+		context.TODO(),
+		"my-organization-id",
+		llamacloudadmin.OrganizationGrantListParams{},
+	)
 	if err != nil {
 		panic(err.Error())
 	}
-	fmt.Printf("%+v\n", organizationMembers)
+	fmt.Printf("%+v\n", page)
 }
 
 ```
