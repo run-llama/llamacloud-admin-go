@@ -30,6 +30,7 @@ type OrganizationService struct {
 	options []option.RequestOption
 	Users   OrganizationUserService
 	Roles   OrganizationRoleService
+	Grants  OrganizationGrantService
 }
 
 // NewOrganizationService generates a new service that applies the given options to
@@ -40,6 +41,7 @@ func NewOrganizationService(opts ...option.RequestOption) (r OrganizationService
 	r.options = opts
 	r.Users = NewOrganizationUserService(opts...)
 	r.Roles = NewOrganizationRoleService(opts...)
+	r.Grants = NewOrganizationGrantService(opts...)
 	return
 }
 
