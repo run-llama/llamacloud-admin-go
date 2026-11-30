@@ -137,7 +137,8 @@ func (r *OrganizationUserService) ListMembers(ctx context.Context, organizationI
 //
 // Deprecated: use
 // `GET /api/v2/organizations/{organization_id}/users/{user_id}/projects`, which is
-// paginated.
+// paginated, requires org admin and rejects project-scoped API keys, where this
+// route admits any member. To list your own projects, use `GET /api/v2/projects`.
 //
 // Deprecated: deprecated
 func (r *OrganizationUserService) ListProjects(ctx context.Context, userID string, query OrganizationUserListProjectsParams, opts ...option.RequestOption) (res *[]OrganizationUserListProjectsResponse, err error) {
