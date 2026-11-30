@@ -182,6 +182,26 @@ func (r *OrganizationUserService) RemoveFromProject(ctx context.Context, project
 	return res, err
 }
 
+// Set every role a member holds in the organization, replacing the ones they hold
+// now.
+//
+// The changes apply together or not at all. Returns the member's grants
+// afterwards.
+func (r *OrganizationUserService) SetAccess(ctx context.Context, userID string, params OrganizationUserSetAccessParams, opts ...option.RequestOption) (res *OrganizationUserSetAccessResponse, err error) {
+	opts = slices.Concat(r.options, opts)
+	if params.OrganizationID == "" {
+		err = errors.New("missing required organization_id parameter")
+		return nil, err
+	}
+	if userID == "" {
+		err = errors.New("missing required user_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("api/v2/organizations/%s/users/%s/access", params.OrganizationID, url.PathEscape(userID))
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPut, path, params, &res, opts...)
+	return res, err
+}
+
 type OrganizationUserAddToProjectResponse = any
 
 // Schema for a project.
@@ -217,6 +237,27 @@ func (r *OrganizationUserListProjectsResponse) UnmarshalJSON(data []byte) error 
 }
 
 type OrganizationUserRemoveFromProjectResponse = any
+
+// The grants a member holds in an organization after their access was set.
+type OrganizationUserSetAccessResponse struct {
+	// The member's grants, newest first.
+	Grants []Grant `json:"grants" api:"required"`
+	// The member's user ID.
+	UserID string `json:"user_id" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Grants      respjson.Field
+		UserID      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r OrganizationUserSetAccessResponse) RawJSON() string { return r.JSON.raw }
+func (r *OrganizationUserSetAccessResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
 
 type OrganizationUserDeleteParams struct {
 	OrganizationID string `path:"organization_id" api:"required" format:"uuid" json:"-"`
@@ -321,4 +362,60 @@ type OrganizationUserRemoveFromProjectParams struct {
 	OrganizationID string `path:"organization_id" api:"required" format:"uuid" json:"-"`
 	UserID         string `path:"user_id" api:"required" json:"-"`
 	paramObj
+}
+
+type OrganizationUserSetAccessParams struct {
+	OrganizationID string `path:"organization_id" api:"required" format:"uuid" json:"-"`
+	// The member's role on the organization, which covers its projects as the role
+	// allows. Omit it to give project roles only.
+	//
+	// Any of "admin", "viewer_v2".
+	OrganizationRole OrganizationUserSetAccessParamsOrganizationRole `json:"organization_role,omitzero"`
+	// The member's role on each project, beside any organization role.
+	ProjectRoles []OrganizationUserSetAccessParamsProjectRole `json:"project_roles,omitzero"`
+	paramObj
+}
+
+func (r OrganizationUserSetAccessParams) MarshalJSON() (data []byte, err error) {
+	type shadow OrganizationUserSetAccessParams
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *OrganizationUserSetAccessParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+// The member's role on the organization, which covers its projects as the role
+// allows. Omit it to give project roles only.
+type OrganizationUserSetAccessParamsOrganizationRole string
+
+const (
+	OrganizationUserSetAccessParamsOrganizationRoleAdmin    OrganizationUserSetAccessParamsOrganizationRole = "admin"
+	OrganizationUserSetAccessParamsOrganizationRoleViewerV2 OrganizationUserSetAccessParamsOrganizationRole = "viewer_v2"
+)
+
+// A member's role on one project.
+//
+// The properties ProjectID, Role are required.
+type OrganizationUserSetAccessParamsProjectRole struct {
+	// The project's ID.
+	ProjectID string `json:"project_id" api:"required" format:"uuid"`
+	// The role on that project.
+	//
+	// Any of "admin", "viewer_v2".
+	Role string `json:"role,omitzero" api:"required"`
+	paramObj
+}
+
+func (r OrganizationUserSetAccessParamsProjectRole) MarshalJSON() (data []byte, err error) {
+	type shadow OrganizationUserSetAccessParamsProjectRole
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *OrganizationUserSetAccessParamsProjectRole) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[OrganizationUserSetAccessParamsProjectRole](
+		"role", "admin", "viewer_v2",
+	)
 }
