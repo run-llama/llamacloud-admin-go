@@ -69,6 +69,14 @@ func (r *OrganizationUserService) Add(ctx context.Context, organizationID string
 }
 
 // Add a user to a project.
+//
+// Deprecated: grant the member a project role with
+// `POST /api/v2/organizations/{organization_id}/grants`, which takes the role
+// explicitly. It returns 409 when they already hold a role on the project (change
+// that grant with `PUT …/grants/{grant_id}`), 404 for someone not yet in the
+// organization (add them first), and 400 for your own access.
+//
+// Deprecated: deprecated
 func (r *OrganizationUserService) AddToProject(ctx context.Context, userID string, params OrganizationUserAddToProjectParams, opts ...option.RequestOption) (res *OrganizationUserAddToProjectResponse, err error) {
 	opts = slices.Concat(r.options, opts)
 	if params.OrganizationID == "" {
@@ -86,6 +94,16 @@ func (r *OrganizationUserService) AddToProject(ctx context.Context, userID strin
 
 // Assign a role to a user in an organization, optionally limited to some of its
 // projects.
+//
+// Deprecated: to change one role, use
+// `PUT /api/v2/organizations/{organization_id}/grants/{grant_id}` (or
+// `POST …/grants` on a scope where they hold no role). To set everything a member
+// holds, use `PUT …/users/{user_id}/access`, which replaces their project roles
+// too, where this route with no `project_ids` kept them. Both take only `admin`
+// and `viewer_v2`, and return 404 for someone with no access to the organization
+// yet (add them first).
+//
+// Deprecated: deprecated
 func (r *OrganizationUserService) AssignRole(ctx context.Context, organizationID string, body OrganizationUserAssignRoleParams, opts ...option.RequestOption) (res *UserOrganizationRole, err error) {
 	opts = slices.Concat(r.options, opts)
 	if organizationID == "" {
@@ -138,6 +156,13 @@ func (r *OrganizationUserService) ListProjects(ctx context.Context, userID strin
 }
 
 // Remove a user from a project.
+//
+// Deprecated: find the member's grant on the project with
+// `GET /api/v2/organizations/{organization_id}/grants?user_id=…&project_id=…`,
+// then `DELETE …/grants/{grant_id}`. Deleting a member's last grant returns 409
+// (remove the member instead), and your own grant returns 400.
+//
+// Deprecated: deprecated
 func (r *OrganizationUserService) RemoveFromProject(ctx context.Context, projectID string, body OrganizationUserRemoveFromProjectParams, opts ...option.RequestOption) (res *OrganizationUserRemoveFromProjectResponse, err error) {
 	opts = slices.Concat(r.options, opts)
 	if body.OrganizationID == "" {
@@ -226,7 +251,7 @@ type OrganizationUserAddParamsBody struct {
 	ProjectIDs []string `json:"project_ids,omitzero" api:"required" format:"uuid"`
 	// The user's email address.
 	Email param.Opt[string] `json:"email,omitzero" format:"email"`
-	// The role ID to assign to the user.
+	// The role ID to assign to the user. Deprecated: use `role`, which names the role.
 	RoleID param.Opt[string] `json:"role_id,omitzero" format:"uuid"`
 	// The user's ID.
 	UserID param.Opt[string] `json:"user_id,omitzero"`
