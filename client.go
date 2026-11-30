@@ -19,6 +19,7 @@ import (
 type Client struct {
 	options         []option.RequestOption
 	Organizations   OrganizationService
+	Roles           RoleService
 	Projects        ProjectService
 	Invites         InviteService
 	APIKeys         APIKeyService
@@ -57,6 +58,7 @@ func NewClient(opts ...option.RequestOption) (r Client) {
 	r = Client{options: opts}
 
 	r.Organizations = NewOrganizationService(opts...)
+	r.Roles = NewRoleService(opts...)
 	r.Projects = NewProjectService(opts...)
 	r.Invites = NewInviteService(opts...)
 	r.APIKeys = NewAPIKeyService(opts...)
