@@ -16,6 +16,7 @@ import (
 	shimjson "github.com/run-llama/llamacloud-admin-go/internal/encoding/json"
 	"github.com/run-llama/llamacloud-admin-go/internal/requestconfig"
 	"github.com/run-llama/llamacloud-admin-go/option"
+	"github.com/run-llama/llamacloud-admin-go/packages/pagination"
 	"github.com/run-llama/llamacloud-admin-go/packages/param"
 	"github.com/run-llama/llamacloud-admin-go/packages/respjson"
 )
@@ -137,7 +138,8 @@ func (r *OrganizationUserService) ListMembers(ctx context.Context, organizationI
 //
 // Deprecated: use
 // `GET /api/v2/organizations/{organization_id}/users/{user_id}/projects`, which is
-// paginated.
+// paginated, requires org admin and rejects project-scoped API keys, where this
+// route admits any member. To list your own projects, use `GET /api/v2/projects`.
 //
 // Deprecated: deprecated
 func (r *OrganizationUserService) ListProjects(ctx context.Context, userID string, query OrganizationUserListProjectsParams, opts ...option.RequestOption) (res *[]OrganizationUserListProjectsResponse, err error) {
@@ -153,6 +155,43 @@ func (r *OrganizationUserService) ListProjects(ctx context.Context, userID strin
 	path := fmt.Sprintf("api/v1/organizations/%s/users/%s/projects", query.OrganizationID, url.PathEscape(userID))
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &res, opts...)
 	return res, err
+}
+
+// List the projects a member of this organization can reach, newest first.
+//
+// Requires org admin, and rejects project-scoped API keys. To list your own
+// projects, use `GET /api/v2/projects`.
+func (r *OrganizationUserService) QueryProjects(ctx context.Context, userID string, params OrganizationUserQueryProjectsParams, opts ...option.RequestOption) (res *pagination.PaginatedCursor[Project], err error) {
+	var raw *http.Response
+	opts = slices.Concat(r.options, opts)
+	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
+	if params.OrganizationID == "" {
+		err = errors.New("missing required organization_id parameter")
+		return nil, err
+	}
+	if userID == "" {
+		err = errors.New("missing required user_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("api/v2/organizations/%s/users/%s/projects", params.OrganizationID, url.PathEscape(userID))
+	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, params, &res, opts...)
+	if err != nil {
+		return nil, err
+	}
+	err = cfg.Execute()
+	if err != nil {
+		return nil, err
+	}
+	res.SetPageConfig(cfg, raw)
+	return res, nil
+}
+
+// List the projects a member of this organization can reach, newest first.
+//
+// Requires org admin, and rejects project-scoped API keys. To list your own
+// projects, use `GET /api/v2/projects`.
+func (r *OrganizationUserService) QueryProjectsAutoPaging(ctx context.Context, userID string, params OrganizationUserQueryProjectsParams, opts ...option.RequestOption) *pagination.PaginatedCursorAutoPager[Project] {
+	return pagination.NewPaginatedCursorAutoPager(r.QueryProjects(ctx, userID, params, opts...))
 }
 
 // Remove a user from a project.
@@ -356,6 +395,29 @@ func (r *OrganizationUserAssignRoleParams) UnmarshalJSON(data []byte) error {
 type OrganizationUserListProjectsParams struct {
 	OrganizationID string `path:"organization_id" api:"required" format:"uuid" json:"-"`
 	paramObj
+}
+
+type OrganizationUserQueryProjectsParams struct {
+	OrganizationID string `path:"organization_id" api:"required" format:"uuid" json:"-"`
+	// Filter by an exact project name.
+	Name param.Opt[string] `query:"name,omitzero" json:"-"`
+	// Cursor from the previous page's `next_page_token`.
+	PageToken param.Opt[string] `query:"page_token,omitzero" json:"-"`
+	// Return `total_size`, a count of every row matching the filter. It is a second
+	// query on every page, so it is off unless asked for.
+	IncludeTotal param.Opt[bool] `query:"include_total,omitzero" json:"-"`
+	// Number of items per page
+	PageSize param.Opt[int64] `query:"page_size,omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [OrganizationUserQueryProjectsParams]'s query parameters as
+// `url.Values`.
+func (r OrganizationUserQueryProjectsParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }
 
 type OrganizationUserRemoveFromProjectParams struct {
