@@ -187,7 +187,7 @@ func (r *OrganizationUserService) RemoveFromProject(ctx context.Context, project
 //
 // The changes apply together or not at all. Returns the member's grants
 // afterwards.
-func (r *OrganizationUserService) SetAccess(ctx context.Context, userID string, params OrganizationUserSetAccessParams, opts ...option.RequestOption) (res *OrganizationUserSetAccessResponse, err error) {
+func (r *OrganizationUserService) SetAccess(ctx context.Context, userID string, params OrganizationUserSetAccessParams, opts ...option.RequestOption) (res *MemberAccess, err error) {
 	opts = slices.Concat(r.options, opts)
 	if params.OrganizationID == "" {
 		err = errors.New("missing required organization_id parameter")
@@ -200,6 +200,27 @@ func (r *OrganizationUserService) SetAccess(ctx context.Context, userID string, 
 	path := fmt.Sprintf("api/v2/organizations/%s/users/%s/access", params.OrganizationID, url.PathEscape(userID))
 	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPut, path, params, &res, opts...)
 	return res, err
+}
+
+// The grants a member holds in an organization after their access was set.
+type MemberAccess struct {
+	// The member's grants, newest first.
+	Grants []Grant `json:"grants" api:"required"`
+	// The member's user ID.
+	UserID string `json:"user_id" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Grants      respjson.Field
+		UserID      respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r MemberAccess) RawJSON() string { return r.JSON.raw }
+func (r *MemberAccess) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
 }
 
 type OrganizationUserAddToProjectResponse = any
@@ -237,27 +258,6 @@ func (r *OrganizationUserListProjectsResponse) UnmarshalJSON(data []byte) error 
 }
 
 type OrganizationUserRemoveFromProjectResponse = any
-
-// The grants a member holds in an organization after their access was set.
-type OrganizationUserSetAccessResponse struct {
-	// The member's grants, newest first.
-	Grants []Grant `json:"grants" api:"required"`
-	// The member's user ID.
-	UserID string `json:"user_id" api:"required"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		Grants      respjson.Field
-		UserID      respjson.Field
-		ExtraFields map[string]respjson.Field
-		raw         string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r OrganizationUserSetAccessResponse) RawJSON() string { return r.JSON.raw }
-func (r *OrganizationUserSetAccessResponse) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
 
 type OrganizationUserDeleteParams struct {
 	OrganizationID string `path:"organization_id" api:"required" format:"uuid" json:"-"`
