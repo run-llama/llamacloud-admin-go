@@ -16,6 +16,7 @@ import (
 	shimjson "github.com/run-llama/llamacloud-admin-go/internal/encoding/json"
 	"github.com/run-llama/llamacloud-admin-go/internal/requestconfig"
 	"github.com/run-llama/llamacloud-admin-go/option"
+	"github.com/run-llama/llamacloud-admin-go/packages/pagination"
 	"github.com/run-llama/llamacloud-admin-go/packages/param"
 	"github.com/run-llama/llamacloud-admin-go/packages/respjson"
 )
@@ -76,7 +77,8 @@ func (r *OrganizationUserService) Add(ctx context.Context, organizationID string
 // that grant with `PUT …/grants/{grant_id}`), 404 for someone not yet in the
 // organization (add them first), and 400 for your own access.
 //
-// Deprecated: deprecated
+// Deprecated: Use `client.organizations.grants.create()` with an explicit role; it
+// returns 409 if they already hold a project role (update that grant instead)
 func (r *OrganizationUserService) AddToProject(ctx context.Context, userID string, params OrganizationUserAddToProjectParams, opts ...option.RequestOption) (res *OrganizationUserAddToProjectResponse, err error) {
 	opts = slices.Concat(r.options, opts)
 	if params.OrganizationID == "" {
@@ -103,7 +105,9 @@ func (r *OrganizationUserService) AddToProject(ctx context.Context, userID strin
 // and `viewer_v2`, and return 404 for someone with no access to the organization
 // yet (add them first).
 //
-// Deprecated: deprecated
+// Deprecated: Use `client.organizations.grants.update()` for a role they hold,
+// `grants.create()` on a scope where they hold none, or `users.setAccess()` to
+// replace everything they hold, project roles included
 func (r *OrganizationUserService) AssignRole(ctx context.Context, organizationID string, body OrganizationUserAssignRoleParams, opts ...option.RequestOption) (res *UserOrganizationRole, err error) {
 	opts = slices.Concat(r.options, opts)
 	if organizationID == "" {
@@ -140,7 +144,8 @@ func (r *OrganizationUserService) ListMembers(ctx context.Context, organizationI
 // paginated, requires org admin and rejects project-scoped API keys, where this
 // route admits any member. To list your own projects, use `GET /api/v2/projects`.
 //
-// Deprecated: deprecated
+// Deprecated: Use `client.organizations.users.queryProjects()`, which requires org
+// admin; to list your own projects, use `client.projects.list()`
 func (r *OrganizationUserService) ListProjects(ctx context.Context, userID string, query OrganizationUserListProjectsParams, opts ...option.RequestOption) (res *[]OrganizationUserListProjectsResponse, err error) {
 	opts = slices.Concat(r.options, opts)
 	if query.OrganizationID == "" {
@@ -156,6 +161,43 @@ func (r *OrganizationUserService) ListProjects(ctx context.Context, userID strin
 	return res, err
 }
 
+// List the projects a member of this organization can reach, newest first.
+//
+// Requires org admin, and rejects project-scoped API keys. To list your own
+// projects, use `GET /api/v2/projects`.
+func (r *OrganizationUserService) QueryProjects(ctx context.Context, userID string, params OrganizationUserQueryProjectsParams, opts ...option.RequestOption) (res *pagination.PaginatedCursor[Project], err error) {
+	var raw *http.Response
+	opts = slices.Concat(r.options, opts)
+	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
+	if params.OrganizationID == "" {
+		err = errors.New("missing required organization_id parameter")
+		return nil, err
+	}
+	if userID == "" {
+		err = errors.New("missing required user_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("api/v2/organizations/%s/users/%s/projects", params.OrganizationID, url.PathEscape(userID))
+	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, params, &res, opts...)
+	if err != nil {
+		return nil, err
+	}
+	err = cfg.Execute()
+	if err != nil {
+		return nil, err
+	}
+	res.SetPageConfig(cfg, raw)
+	return res, nil
+}
+
+// List the projects a member of this organization can reach, newest first.
+//
+// Requires org admin, and rejects project-scoped API keys. To list your own
+// projects, use `GET /api/v2/projects`.
+func (r *OrganizationUserService) QueryProjectsAutoPaging(ctx context.Context, userID string, params OrganizationUserQueryProjectsParams, opts ...option.RequestOption) *pagination.PaginatedCursorAutoPager[Project] {
+	return pagination.NewPaginatedCursorAutoPager(r.QueryProjects(ctx, userID, params, opts...))
+}
+
 // Remove a user from a project.
 //
 // Deprecated: find the member's grant on the project with
@@ -163,7 +205,9 @@ func (r *OrganizationUserService) ListProjects(ctx context.Context, userID strin
 // then `DELETE …/grants/{grant_id}`. Deleting a member's last grant returns 409
 // (remove the member instead), and your own grant returns 400.
 //
-// Deprecated: deprecated
+// Deprecated: Find the grant with `client.organizations.grants.list()`, then call
+// `grants.delete()`; deleting a member's last grant returns 409 (remove the member
+// instead)
 func (r *OrganizationUserService) RemoveFromProject(ctx context.Context, projectID string, body OrganizationUserRemoveFromProjectParams, opts ...option.RequestOption) (res *OrganizationUserRemoveFromProjectResponse, err error) {
 	opts = slices.Concat(r.options, opts)
 	if body.OrganizationID == "" {
@@ -357,6 +401,29 @@ func (r *OrganizationUserAssignRoleParams) UnmarshalJSON(data []byte) error {
 type OrganizationUserListProjectsParams struct {
 	OrganizationID string `path:"organization_id" api:"required" format:"uuid" json:"-"`
 	paramObj
+}
+
+type OrganizationUserQueryProjectsParams struct {
+	OrganizationID string `path:"organization_id" api:"required" format:"uuid" json:"-"`
+	// Filter by an exact project name.
+	Name param.Opt[string] `query:"name,omitzero" json:"-"`
+	// Cursor from the previous page's `next_page_token`.
+	PageToken param.Opt[string] `query:"page_token,omitzero" json:"-"`
+	// Return `total_size`, a count of every row matching the filter. It is a second
+	// query on every page, so it is off unless asked for.
+	IncludeTotal param.Opt[bool] `query:"include_total,omitzero" json:"-"`
+	// Number of items per page
+	PageSize param.Opt[int64] `query:"page_size,omitzero" json:"-"`
+	paramObj
+}
+
+// URLQuery serializes [OrganizationUserQueryProjectsParams]'s query parameters as
+// `url.Values`.
+func (r OrganizationUserQueryProjectsParams) URLQuery() (v url.Values, err error) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatBrackets,
+	})
 }
 
 type OrganizationUserRemoveFromProjectParams struct {
