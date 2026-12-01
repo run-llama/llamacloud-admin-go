@@ -114,8 +114,9 @@ func (r *OrganizationService) Get(ctx context.Context, organizationID string, op
 }
 
 // Get usage for a specific organization. Pass `include=offers` to also compute
-// upgrade-offer eligibility, and `include=payment_failures` to also list the
-// plan's newest active payment failures.
+// upgrade-offer eligibility, `include=payment_failures` to also list the plan's
+// newest active payment failures, and `include=user_counts` to also compute the
+// organization's seat count.
 func (r *OrganizationService) GetUsage(ctx context.Context, organizationID string, query OrganizationGetUsageParams, opts ...option.RequestOption) (res *UsageAndPlan, err error) {
 	opts = slices.Concat(r.options, opts)
 	if organizationID == "" {
@@ -478,8 +479,10 @@ type UsageAndPlanUsage struct {
 	CurrentInvoiceTotalUsdCents int64                                     `json:"current_invoice_total_usd_cents" api:"nullable"`
 	// Whether upgrading to Pro now would earn the one-time Pro bonus credits. Only
 	// computed when requested with include=offers.
-	ProUpgradeOfferEligible bool  `json:"pro_upgrade_offer_eligible"`
-	TotalUsers              int64 `json:"total_users"`
+	ProUpgradeOfferEligible bool `json:"pro_upgrade_offer_eligible"`
+	// Distinct users and pending invites with access to the organization. Only
+	// computed when requested with include=user_counts.
+	TotalUsers int64 `json:"total_users"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		ActiveAlerts                respjson.Field
@@ -603,7 +606,7 @@ func (r OrganizationListParams) URLQuery() (v url.Values, err error) {
 
 type OrganizationGetUsageParams struct {
 	GetCurrentInvoiceTotal param.Opt[bool] `query:"get_current_invoice_total,omitzero" json:"-"`
-	// Any of "offers", "payment_failures".
+	// Any of "offers", "payment_failures", "user_counts".
 	Include []string `query:"include,omitzero" json:"-"`
 	paramObj
 }
