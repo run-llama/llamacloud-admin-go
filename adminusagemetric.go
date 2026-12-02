@@ -155,7 +155,7 @@ type AdminUsageMetricAggregateParams struct {
 	//
 	// Any of "audio_seconds_parsed", "chart_parsing_agentic",
 	// "chart_parsing_efficient", "chart_parsing_plus", "chat_message_sent",
-	// "confidence_score_high", "directory_count_snapshot",
+	// "confidence_score_high", "custom_prompt_pages", "directory_count_snapshot",
 	// "directory_file_count_snapshot", "directory_files_exported",
 	// "directory_files_ingested", "directory_pages_exported",
 	// "extraction_effort_max_credits", "extraction_num_pages", "form_parsing_pages",
