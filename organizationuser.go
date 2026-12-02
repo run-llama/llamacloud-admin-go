@@ -119,7 +119,8 @@ func (r *OrganizationUserService) AssignRole(ctx context.Context, organizationID
 	return res, err
 }
 
-// Get all users in an organization.
+// Get all users in an organization. Requires a role on the organization, and
+// rejects project-scoped API keys.
 //
 // Deprecated: use `GET /api/v2/organizations/{organization_id}/users`, which is
 // paginated. This one collapses grants to members in memory after reading up to
