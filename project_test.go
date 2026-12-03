@@ -13,7 +13,7 @@ import (
 	"github.com/run-llama/llamacloud-admin-go/option"
 )
 
-func TestProjectNew(t *testing.T) {
+func TestProjectNewWithOptionalParams(t *testing.T) {
 	t.Skip("Mock server tests are disabled")
 	baseURL := "http://localhost:4010"
 	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
@@ -29,6 +29,7 @@ func TestProjectNew(t *testing.T) {
 	_, err := client.Projects.New(context.TODO(), llamacloudadmin.ProjectNewParams{
 		OrganizationID: "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 		Name:           "x",
+		ExternalID:     llamacloudadmin.String("external_id"),
 	})
 	if err != nil {
 		var apierr *llamacloudadmin.Error
@@ -58,6 +59,7 @@ func TestProjectUpdateWithOptionalParams(t *testing.T) {
 		llamacloudadmin.ProjectUpdateParams{
 			Name:           "x",
 			OrganizationID: llamacloudadmin.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+			ExternalID:     llamacloudadmin.String("external_id"),
 		},
 	)
 	if err != nil {
@@ -83,6 +85,7 @@ func TestProjectListWithOptionalParams(t *testing.T) {
 		option.WithAPIKey("My API Key"),
 	)
 	_, err := client.Projects.List(context.TODO(), llamacloudadmin.ProjectListParams{
+		ExternalID:     llamacloudadmin.String("external_id"),
 		Name:           llamacloudadmin.String("name"),
 		OrganizationID: llamacloudadmin.String("organization_id"),
 		PageSize:       llamacloudadmin.Int(1),
