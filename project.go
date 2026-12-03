@@ -119,6 +119,8 @@ type Project struct {
 	OrganizationID string `json:"organization_id" api:"required"`
 	// Creation datetime
 	CreatedAt time.Time `json:"created_at" api:"nullable" format:"date-time"`
+	// Caller-assigned external tenant ID, unique within the organization.
+	ExternalID string `json:"external_id" api:"nullable"`
 	// Whether this project is the default project for its organization.
 	IsDefault bool `json:"is_default"`
 	// Update datetime
@@ -129,6 +131,7 @@ type Project struct {
 		Name           respjson.Field
 		OrganizationID respjson.Field
 		CreatedAt      respjson.Field
+		ExternalID     respjson.Field
 		IsDefault      respjson.Field
 		UpdatedAt      respjson.Field
 		ExtraFields    map[string]respjson.Field
@@ -146,6 +149,8 @@ type ProjectNewParams struct {
 	OrganizationID string `query:"organization_id" api:"required" format:"uuid" json:"-"`
 	// The project's display name.
 	Name string `json:"name" api:"required"`
+	// Caller-assigned external tenant ID, unique within the organization.
+	ExternalID param.Opt[string] `json:"external_id,omitzero"`
 	paramObj
 }
 
@@ -169,6 +174,8 @@ type ProjectUpdateParams struct {
 	// The project's new display name.
 	Name           string            `json:"name" api:"required"`
 	OrganizationID param.Opt[string] `query:"organization_id,omitzero" format:"uuid" json:"-"`
+	// Caller-assigned external tenant ID. Omit to leave unchanged; null clears it.
+	ExternalID param.Opt[string] `json:"external_id,omitzero"`
 	paramObj
 }
 
@@ -189,6 +196,7 @@ func (r ProjectUpdateParams) URLQuery() (v url.Values, err error) {
 }
 
 type ProjectListParams struct {
+	ExternalID     param.Opt[string] `query:"external_id,omitzero" json:"-"`
 	Name           param.Opt[string] `query:"name,omitzero" json:"-"`
 	OrganizationID param.Opt[string] `query:"organization_id,omitzero" json:"-"`
 	PageSize       param.Opt[int64]  `query:"page_size,omitzero" json:"-"`
