@@ -164,7 +164,8 @@ type AdminUsageMetricAggregateParams struct {
 	// "pages_embedded", "pages_indexed", "pages_parsed", "pages_split",
 	// "pages_verified", "precise_bbox_extraction", "set_total_indexes",
 	// "set_total_pages_indexed", "spreadsheet_regions_extracted", "stored_file_count",
-	// "stored_file_mb".
+	// "stored_file_mb", "synth_data_anchor_templates", "synth_data_design_variants",
+	// "synth_data_pages_generated".
 	EventTypes []string `query:"event_types,omitzero" json:"-"`
 	paramObj
 }
