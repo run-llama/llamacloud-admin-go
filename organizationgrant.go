@@ -43,7 +43,8 @@ func NewOrganizationGrantService(opts ...option.RequestOption) (r OrganizationGr
 // Grant a member a role on the organization or one of its projects.
 //
 // Returns 409 when the member already holds a role at that scope; change that
-// grant instead.
+// grant instead. Needs the `admin` role on the organization: other members get
+// 404, as if it didn't exist, and a project-scoped API key gets 403.
 func (r *OrganizationGrantService) New(ctx context.Context, organizationID string, body OrganizationGrantNewParams, opts ...option.RequestOption) (res *Grant, err error) {
 	opts = slices.Concat(r.options, opts)
 	if organizationID == "" {
@@ -56,6 +57,9 @@ func (r *OrganizationGrantService) New(ctx context.Context, organizationID strin
 }
 
 // Change the role a grant holds.
+//
+// Needs the `admin` role on the organization: other members get 404, as if it
+// didn't exist, and a project-scoped API key gets 403.
 func (r *OrganizationGrantService) Update(ctx context.Context, grantID string, params OrganizationGrantUpdateParams, opts ...option.RequestOption) (res *Grant, err error) {
 	opts = slices.Concat(r.options, opts)
 	if params.OrganizationID == "" {
@@ -107,7 +111,8 @@ func (r *OrganizationGrantService) ListAutoPaging(ctx context.Context, organizat
 // Delete a grant.
 //
 // Returns 409 when it is the member's last grant in the organization; remove the
-// member instead.
+// member instead. Needs the `admin` role on the organization: other members get
+// 404, as if it didn't exist, and a project-scoped API key gets 403.
 func (r *OrganizationGrantService) Delete(ctx context.Context, grantID string, body OrganizationGrantDeleteParams, opts ...option.RequestOption) (err error) {
 	opts = slices.Concat(r.options, opts)
 	opts = append([]option.RequestOption{option.WithHeader("Accept", "*/*")}, opts...)
@@ -485,8 +490,8 @@ type OrganizationGrantListParams struct {
 	ProjectID param.Opt[string] `query:"project_id,omitzero" format:"uuid" json:"-"`
 	// Only this user's grants.
 	UserID param.Opt[string] `query:"user_id,omitzero" json:"-"`
-	// Return `total_size`, a count of every row matching the filter. It is a second
-	// query on every page, so it is off unless asked for.
+	// Include `total_size`, the count of matching items. Adds latency, so leave it off
+	// unless you need it.
 	IncludeTotal param.Opt[bool] `query:"include_total,omitzero" json:"-"`
 	// Number of items per page
 	PageSize param.Opt[int64] `query:"page_size,omitzero" json:"-"`
