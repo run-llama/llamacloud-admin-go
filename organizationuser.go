@@ -232,7 +232,8 @@ func (r *OrganizationUserService) RemoveFromProject(ctx context.Context, project
 // now.
 //
 // The changes apply together or not at all. Returns the member's grants
-// afterwards.
+// afterwards. Needs the `admin` role on the organization: other members get 404,
+// as if it didn't exist, and a project-scoped API key gets 403.
 func (r *OrganizationUserService) SetAccess(ctx context.Context, userID string, params OrganizationUserSetAccessParams, opts ...option.RequestOption) (res *MemberAccess, err error) {
 	opts = slices.Concat(r.options, opts)
 	if params.OrganizationID == "" {
@@ -250,7 +251,7 @@ func (r *OrganizationUserService) SetAccess(ctx context.Context, userID string, 
 
 // The grants a member holds in an organization after their access was set.
 type MemberAccess struct {
-	// The member's grants, newest first.
+	// The member's grants, newest first: one per role in the request, so at most 1001.
 	Grants []Grant `json:"grants" api:"required"`
 	// The member's user ID.
 	UserID string `json:"user_id" api:"required"`
@@ -410,8 +411,8 @@ type OrganizationUserQueryProjectsParams struct {
 	Name param.Opt[string] `query:"name,omitzero" json:"-"`
 	// Cursor from the previous page's `next_page_token`.
 	PageToken param.Opt[string] `query:"page_token,omitzero" json:"-"`
-	// Return `total_size`, a count of every row matching the filter. It is a second
-	// query on every page, so it is off unless asked for.
+	// Include `total_size`, the count of matching items. Adds latency, so leave it off
+	// unless you need it.
 	IncludeTotal param.Opt[bool] `query:"include_total,omitzero" json:"-"`
 	// Number of items per page
 	PageSize param.Opt[int64] `query:"page_size,omitzero" json:"-"`
