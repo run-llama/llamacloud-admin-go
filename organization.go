@@ -252,7 +252,11 @@ func (r *UsageAndPlan) UnmarshalJSON(data []byte) error {
 }
 
 type UsageAndPlanPlan struct {
-	Limits UsageAndPlanPlanLimits `json:"limits" api:"required"`
+	// Whether this plan tier may access the organization Statistics dashboard. Mirrors
+	// the backend statistics_plans() allow-list so the frontend does not duplicate the
+	// plan set.
+	CanViewStatistics bool                   `json:"can_view_statistics" api:"required"`
+	Limits            UsageAndPlanPlanLimits `json:"limits" api:"required"`
 	// Any of "enterprise", "enterprise_contract", "enterprise_poc", "free",
 	// "free_contract", "free_v1", "free_v2", "llama_parse", "payg_v1", "pro",
 	// "pro_v1", "pro_v2", "sales_led_v1", "starter_v1", "starter_v2", "unknown",
@@ -284,6 +288,7 @@ type UsageAndPlanPlan struct {
 	StartingOn time.Time `json:"starting_on" api:"nullable" format:"date-time"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		CanViewStatistics           respjson.Field
 		Limits                      respjson.Field
 		Name                        respjson.Field
 		PlanFrequency               respjson.Field
