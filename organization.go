@@ -275,6 +275,9 @@ type UsageAndPlanPlan struct {
 	EndingBefore time.Time `json:"ending_before" api:"nullable" format:"date-time"`
 	// The number of payment failures for this organization
 	FailureCount int64 `json:"failure_count"`
+	// Whether credit packs and auto-reloads that this organization buys now cost the
+	// applicable sales tax on top of credit_pack_rate_usd_cents_per_1k.
+	IsCreditPackTaxAdded bool `json:"is_credit_pack_tax_added"`
 	// Whether the organization's plan failed to load; if so, the other fields hold the
 	// default plan.
 	IsFallback bool `json:"is_fallback"`
@@ -297,6 +300,7 @@ type UsageAndPlanPlan struct {
 		CurrentBillingPeriod        respjson.Field
 		EndingBefore                respjson.Field
 		FailureCount                respjson.Field
+		IsCreditPackTaxAdded        respjson.Field
 		IsFallback                  respjson.Field
 		IsPaymentFailed             respjson.Field
 		PaymentFailures             respjson.Field
