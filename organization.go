@@ -408,10 +408,16 @@ type UsageAndPlanPlanPaymentFailure struct {
 	FailedAt time.Time `json:"failed_at" api:"required" format:"date-time"`
 	// The Stripe invoice whose payment failed. Null when the record has none.
 	InvoiceID string `json:"invoice_id" api:"nullable"`
+	// What the invoice bills: usage past the credit balance (`overage`), the plan's
+	// fee (`subscription`), or `unknown` when the record doesn't say.
+	//
+	// Any of "overage", "subscription", "unknown".
+	InvoiceType string `json:"invoice_type"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		FailedAt    respjson.Field
 		InvoiceID   respjson.Field
+		InvoiceType respjson.Field
 		ExtraFields map[string]respjson.Field
 		raw         string
 	} `json:"-"`
